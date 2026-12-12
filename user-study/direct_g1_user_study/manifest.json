@@ -1,0 +1,249 @@
+{
+  "study_id": "direct_g1_motion_preference_v1",
+  "parts": [
+    {
+      "id": "g1_main",
+      "number": 1,
+      "title": "Humanoid motion comparison",
+      "methods": [
+        "kimodo_sonic",
+        "uniphys_state_action",
+        "direct_rdm_1step"
+      ],
+      "metrics": [
+        {
+          "key": "text_alignment",
+          "title": "Text–motion alignment",
+          "help": "Which motion best follows the description, including the actions, directions and timing?"
+        },
+        {
+          "key": "motion_quality",
+          "title": "Motion quality",
+          "help": "Which motion looks most natural and physically plausible? Consider balance, foot contact and smoothness."
+        }
+      ],
+      "cases": [
+        {
+          "id": "g1_695",
+          "clip_id": 695,
+          "prompt": "A person reacts to an explosion by suddenly dropping into a squatting stance, then rising upright to stand still.",
+          "videos": {
+            "kimodo_sonic": "videos/9e101b3ad8013929b8a6.mp4",
+            "uniphys_state_action": "videos/4371b8fd3e823575b8a4.mp4",
+            "direct_rdm_1step": "videos/c3f5aae70684194e2d10.mp4"
+          },
+          "frames": 149
+        },
+        {
+          "id": "g1_378",
+          "clip_id": 378,
+          "prompt": "The person performs the peace-out dance move before returning to stand straight again.",
+          "videos": {
+            "kimodo_sonic": "videos/d7cb98cc14602bab0325.mp4",
+            "uniphys_state_action": "videos/1e14b76e8df8a88fc7f5.mp4",
+            "direct_rdm_1step": "videos/7182a4af38dd8de20b31.mp4"
+          },
+          "frames": 120
+        },
+        {
+          "id": "g1_635",
+          "clip_id": 635,
+          "prompt": "A person standing slides backward fast while extending their hands out and moving their legs backward in a circular manner alternatively, and then stands idle.",
+          "videos": {
+            "kimodo_sonic": "videos/c63a211a3a6b66eedfd0.mp4",
+            "uniphys_state_action": "videos/0af048dc2053c0219cf3.mp4",
+            "direct_rdm_1step": "videos/d622156582ad2b069396.mp4"
+          },
+          "frames": 155
+        },
+        {
+          "id": "g1_6245",
+          "clip_id": 6245,
+          "prompt": "A person, facing forward, suddenly turns to their right and starts running in that direction in a panic.",
+          "videos": {
+            "kimodo_sonic": "videos/4cef1b873de86ff5c2b3.mp4",
+            "uniphys_state_action": "videos/b209669c97e4e8a53ada.mp4",
+            "direct_rdm_1step": "videos/f9312ff0871685b8d5a9.mp4"
+          },
+          "frames": 162
+        },
+        {
+          "id": "g1_5846",
+          "clip_id": 5846,
+          "prompt": "A person performs a quick retro disco dance with their right hand pointing horizontally.",
+          "videos": {
+            "kimodo_sonic": "videos/5143539f7a6ba054489f.mp4",
+            "uniphys_state_action": "videos/f6f380b41b350d8c4111.mp4",
+            "direct_rdm_1step": "videos/13b308b734b60bdb224e.mp4"
+          },
+          "frames": 58
+        },
+        {
+          "id": "g1_5359",
+          "clip_id": 5359,
+          "prompt": "A person quickly performs a groovy vogue dance butterfly step facing forward.",
+          "videos": {
+            "kimodo_sonic": "videos/d5df15f1df5c8d01dc0b.mp4",
+            "uniphys_state_action": "videos/6af1ffda19e95a802d9b.mp4",
+            "direct_rdm_1step": "videos/4ba5ceb4cfb901907231.mp4"
+          },
+          "frames": 191
+        },
+        {
+          "id": "g1_6462",
+          "clip_id": 6462,
+          "prompt": "A person standing upright jumps forward.",
+          "videos": {
+            "kimodo_sonic": "videos/8dd65820a33364e31d19.mp4",
+            "uniphys_state_action": "videos/84a6b800df6509ac220a.mp4",
+            "direct_rdm_1step": "videos/bb4b3a57fd51490efdcf.mp4"
+          },
+          "frames": 88
+        },
+        {
+          "id": "g1_1218",
+          "clip_id": 1218,
+          "prompt": "A person gracefully performs a latino chase mamo.",
+          "videos": {
+            "kimodo_sonic": "videos/a35a3f49cb0158168bc1.mp4",
+            "uniphys_state_action": "videos/82510dcd3bdc80f1e173.mp4",
+            "direct_rdm_1step": "videos/f84c3a325dcc37495a14.mp4"
+          },
+          "frames": 250
+        },
+        {
+          "id": "g1_5975",
+          "clip_id": 5975,
+          "prompt": "A person steadily jogs forward, then comes to a stop, and stands swaying in place.",
+          "videos": {
+            "kimodo_sonic": "videos/517aadbdc1e8e1a56492.mp4",
+            "uniphys_state_action": "videos/b3c3788a9b2bb4779f04.mp4",
+            "direct_rdm_1step": "videos/c46aaa6ad2099271c91f.mp4"
+          },
+          "frames": 215
+        },
+        {
+          "id": "g1_2645",
+          "clip_id": 2645,
+          "prompt": "A person is raising their right arm, then cheering by waving their right hand, before lowering it and returning to a balanced stance.",
+          "videos": {
+            "kimodo_sonic": "videos/d13b69efeb1d6e82226f.mp4",
+            "uniphys_state_action": "videos/8b2a624e8d07dffdae03.mp4",
+            "direct_rdm_1step": "videos/a8b4b109b7b2e17286f0.mp4"
+          },
+          "frames": 250
+        },
+        {
+          "id": "g1_81",
+          "clip_id": 81,
+          "prompt": "A person steadily walks diagonally backward to the left while facing forward, then comes to a stop.",
+          "videos": {
+            "kimodo_sonic": "videos/507271d6392466b10516.mp4",
+            "uniphys_state_action": "videos/b7538c406dc555dfd829.mp4",
+            "direct_rdm_1step": "videos/95e35d5febef3df6428b.mp4"
+          },
+          "frames": 250
+        },
+        {
+          "id": "g1_1533",
+          "clip_id": 1533,
+          "prompt": "A person slowly walks towards the right, taking several steps while facing forward in a crosswise manner and then stops.",
+          "videos": {
+            "kimodo_sonic": "videos/96705d7bba86308e8258.mp4",
+            "uniphys_state_action": "videos/f768f7dd28b42dbae4e9.mp4",
+            "direct_rdm_1step": "videos/f4975fa21111e2e30c85.mp4"
+          },
+          "frames": 250
+        },
+        {
+          "id": "g1_3696",
+          "clip_id": 3696,
+          "prompt": "A person walks forward and then in counterclockwise direction before stopping momentarily and starts walking backwards while facing left.",
+          "videos": {
+            "kimodo_sonic": "videos/9bd90959fd167982abf9.mp4",
+            "uniphys_state_action": "videos/ee842ce2467f89866b13.mp4",
+            "direct_rdm_1step": "videos/c442ab18d0b9bb9392e2.mp4"
+          },
+          "frames": 250
+        },
+        {
+          "id": "g1_62",
+          "clip_id": 62,
+          "prompt": "A person stands upright and then swiftly starts to run forward like a monster.",
+          "videos": {
+            "kimodo_sonic": "videos/ce379526ddaf6de92bf7.mp4",
+            "uniphys_state_action": "videos/2fcd0576af0bf2a548df.mp4",
+            "direct_rdm_1step": "videos/343451403eed33692fb1.mp4"
+          },
+          "frames": 91
+        },
+        {
+          "id": "g1_298",
+          "clip_id": 298,
+          "prompt": "A person is jogging in a counterclockwise direction, forming an arc after which they stop at a pace.",
+          "videos": {
+            "kimodo_sonic": "videos/5b8e8dce6b79ed23ddc1.mp4",
+            "uniphys_state_action": "videos/552b571d7b2d566c9fc3.mp4",
+            "direct_rdm_1step": "videos/5a13f5e47bb5c9aeb297.mp4"
+          },
+          "frames": 152
+        },
+        {
+          "id": "g1_3306",
+          "clip_id": 3306,
+          "prompt": "A person jogs steadily forward and then comes to a stop, standing firmly on the ground while facing forward.",
+          "videos": {
+            "kimodo_sonic": "videos/e0711f03cc0b3e6ff204.mp4",
+            "uniphys_state_action": "videos/0a1c2bcb73df7f81fd0d.mp4",
+            "direct_rdm_1step": "videos/c1564f62ee7291c1388f.mp4"
+          },
+          "frames": 162
+        },
+        {
+          "id": "g1_186",
+          "clip_id": 186,
+          "prompt": "A person is in a crouched position while swaying their body slowly.",
+          "videos": {
+            "kimodo_sonic": "videos/44007c5619c4e689a7f0.mp4",
+            "uniphys_state_action": "videos/33d7417b1ca065d81755.mp4",
+            "direct_rdm_1step": "videos/f0ce3810502ad9288f7b.mp4"
+          },
+          "frames": 233
+        },
+        {
+          "id": "g1_365",
+          "clip_id": 365,
+          "prompt": "A person is in a crouched posture with the left leg positioned ahead.",
+          "videos": {
+            "kimodo_sonic": "videos/c062359820841d20dfc6.mp4",
+            "uniphys_state_action": "videos/9f6d8825a0d47012299e.mp4",
+            "direct_rdm_1step": "videos/a1de4f7898c9f0e8ca1e.mp4"
+          },
+          "frames": 239
+        },
+        {
+          "id": "g1_856",
+          "clip_id": 856,
+          "prompt": "A person standing cheers by waving their arms up and then stands straight again.",
+          "videos": {
+            "kimodo_sonic": "videos/f8b11ee1ee155332909d.mp4",
+            "uniphys_state_action": "videos/020423e21981f115d449.mp4",
+            "direct_rdm_1step": "videos/603dd920b8408dbaa6be.mp4"
+          },
+          "frames": 198
+        },
+        {
+          "id": "g1_947",
+          "clip_id": 947,
+          "prompt": "A person points a finger back over their left shoulder while laughing.",
+          "videos": {
+            "kimodo_sonic": "videos/26d14d58d2e010f97de9.mp4",
+            "uniphys_state_action": "videos/8aa7f7c0915d8a24ca1a.mp4",
+            "direct_rdm_1step": "videos/68560736ca8d526c7870.mp4"
+          },
+          "frames": 144
+        }
+      ]
+    }
+  ]
+}
