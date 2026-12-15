@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+if (performance.getEntriesByType('navigation')[0]?.type === 'reload') {
+  history.scrollRestoration = 'manual'
+  if (location.hash) history.replaceState(history.state, '', location.href.split('#')[0])
+  window.scrollTo(0, 0)
+}
+</script>
+<title>DIRECT — Direct Text-Driven Humanoid Control as Motion Diffusion</title>
+<meta name="description" content="An interactive research article about learning closed-loop humanoid control through motion diffusion. Zichong Meng, Zeyu Han and Huaizu Jiang, Northeastern University.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://neu-3dvi.github.io/DIRECT/">
+<meta property="og:title" content="DIRECT — Direct Text-Driven Humanoid Control as Motion Diffusion">
+<meta property="og:description" content="One-step direct text-driven humanoid control trained in motion space as motion diffusion, with >1,000× less training compute and zero-shot real Unitree G1 deployment.">
+<meta property="og:image" content="https://neu-3dvi.github.io/DIRECT/media/social-card.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="DIRECT — Direct Text-Driven Humanoid Control as Motion Diffusion">
+<meta name="twitter:description" content="One-step direct text-driven humanoid control trained in motion space as motion diffusion, with >1,000× less training compute and zero-shot real Unitree G1 deployment.">
+<meta name="twitter:image" content="https://neu-3dvi.github.io/DIRECT/media/social-card.jpg">
+<link rel="icon" href="mark.svg"><link rel="preload" href="inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="story.css?v=65aad5897"><script defer src="scene.js?v=49"></script><script defer src="architecture.js?v=49"></script><script defer src="examples.js?v=50"></script><script defer src="replays.js?v=50"></script><script defer src="article.js?v=51"></script>
+<link rel="stylesheet" href="learning.css?v=49"><script defer src="learning.js?v=39b4e4449"></script>
+<link rel="stylesheet" href="replays.css?v=43">
+<style>
+#tracking-examples>.moreClips{display:none}
+@media(max-width:760px){
+.showcaseGrid:has(+button[aria-expanded="false"])>.pairRow:nth-child(n+3),
+[data-gallery]:has(>.moreClips[aria-expanded="false"])>.pairRow:nth-child(n+3),
+#tracking-examples:has(>.moreClips[aria-expanded="false"]) .trackTriplet>.pairRow:nth-child(n+3){display:none!important}
+#tracking-examples>.moreClips{display:flex;margin:24px auto}
+}
+</style>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+ const box=document.querySelector('#tracking-examples'), grid=box.querySelector('.trackTriplet')
+ grid.id='track-examples-grid'
+ const b=document.querySelector('[data-gallery="g1"] .moreClips').cloneNode(true)
+ b.setAttribute('aria-controls',grid.id)
+ b.onclick=()=>{
+   const expand=b.getAttribute('aria-expanded')!=='true'
+   b.setAttribute('aria-expanded',String(expand))
+   b.querySelector('span').textContent=expand?'Show less':'Show more'
+   if(!expand)b.scrollIntoView({block:'center',behavior:'instant'})
+ }
+ box.append(b)
+})
+</script></head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none"><defs>
+<symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6.7 4.65a1.1 1.1 0 011.7-.92l12 7.35a1.08 1.08 0 010 1.84l-12 7.35a1.1 1.1 0 01-1.7-.92z"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14m8-14v14"/></symbol>
+<symbol id="i-paper" viewBox="0 0 24 24"><path d="M6 2.5h8L19.5 8v12A1.5 1.5 0 0 1 18 21.5H6A1.5 1.5 0 0 1 4.5 20V4A1.5 1.5 0 0 1 6 2.5ZM14 3v5h5M8.5 12H16m-7.5 4H14"/></symbol>
+<symbol id="i-orbit" viewBox="0 0 24 24"><path d="M7 16C-2 13 1 7 12 7c11 0 14 7 1 10M16 14l-3 3 3 2"/><path d="M12 4v8" stroke-dasharray="1 3"/></symbol>
+<symbol id="i-switch" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
+<symbol id="i-fit" viewBox="0 0 24 24"><path d="M3 9V4h6m6 0h6v5m0 6v5h-6m-6 0H3v-5"/></symbol>
+</defs></svg>
+<header><div class="wrap nav"><a class="brand" href="#top">DIRECT</a>
+<nav><a href="#method">Core idea</a><a href="#denoise">Composite motion denoiser</a><a href="#spaces">Supervision</a><a href="#rdm">Motion RDM</a><a href="#inference">Inference</a><a href="#results">Results</a><a href="#deployment">Real humanoid</a><a href="#citation">Citation</a></nav><div class="quick"><a class="paper" href="https://arxiv.org/abs/2612.22772" target="_blank" rel="noopener noreferrer">Paper</a><a class="blue" href="#demos">Demos</a></div>
+<button class="menu" aria-label="Toggle navigation" aria-expanded="false"><svg class="icon" viewBox="0 0 24 24"><path d="M2 7h20M2 16h20"/></svg></button>
+</div></header>
+<main>
+<section id="top">
+<div class="wrap hero">
+<div class="intro">
+<h1>Direct Text-Driven <span>Humanoid Control</span> <span>as Motion Diffusion</span></h1>
+<p class="title">DIRECT generates <strong>higher-quality motion</strong> from text in <strong>one step</strong>,<br> using over <strong>1,000× less training compute</strong> than KIMODO + SONIC.</p>
+</div>
+<div class="heroArt">
+<div id="heroSlot" class="slot">
+<div id="rig"><canvas id="shadow"></canvas><img id="poster" fetchpriority="high" src="media/poster.webp" alt="Five successive poses of a Unitree G1 jogging. Earlier poses fade to blue."><canvas id="gl" aria-label="Interactive 3D replay of a simulated Unitree G1. Drag horizontally or use the left and right keys to rotate." tabindex="0"></canvas></div>
+</div>
+</div>
+<div class="panel">
+<div class="motionControl">
+<button id="run" class="circle" aria-label="Play motion"><svg class="icon"><use href="#i-play"/></svg></button>
+<div class="motionTabs" aria-label="Simulated motions"><button aria-pressed="true">Jog</button><button aria-pressed="false">Hip Hop Dance</button><button aria-pressed="false">Squat</button></div>
+<button id="rotate" aria-label="Reset 3D view" title="Drag to rotate · click to reset"><svg class="icon"><use href="#i-orbit"/></svg></button>
+</div>
+<div class="timebar"><input type="range" id="scrub" min="0" max="273" value="0" aria-label="Simulation frame"><output id="time">0.00 s</output></div>
+</div>
+<dl class="heroHighlights" aria-label="Unitree G1 results">
+<div><dt>Less training compute.</dt><dd title="Estimated training compute for KIMODO + SONIC and DIRECT, respectively.">&gt;1,000×<small>~2,000 → 1.7 EFLOPs</small></dd></div>
+<div><dt>Better motion quality.</dt><dd title="FID for KIMODO + SONIC and one-step DIRECT with Motion RDM. Lower is better.">302.7 → 295.6<small>FID ↓ · Full-data TMR</small></dd></div>
+<div><dt>Better text alignment.</dt><dd title="KIMODO + SONIC and one-step DIRECT with Motion RDM. R@3 among 32 candidates.">88.3% → 92.0%<small>R@3 · Full-data TMR</small></dd></div>
+<div><dt>One-step generation.</dt><dd title="Denoising steps for KIMODO and DIRECT with Motion RDM, respectively.">100 → 1<small>Denoising steps</small></dd></div>
+<div><dt>Zero-shot tracking.</dt><dd title="The base DIRECT model tracks clean reference motion at zero noise.">99.3%<small>Success rate · Base model</small></dd></div>
+</dl>
+<div class="credits">
+<div><div class="byline"><span><a href="https://cr8br0ze.github.io/" target="_blank" rel="noopener noreferrer">Zichong Meng</a></span><span><a href="https://show-han.github.io/" target="_blank" rel="noopener noreferrer">Zeyu Han</a></span><span><a href="https://jianghz.me/" target="_blank" rel="noopener noreferrer">Huaizu Jiang</a></span></div>
+<div class="affil">Northeastern University</div></div>
+<div class="actions"><a class="button" href="https://arxiv.org/abs/2612.22772" target="_blank" rel="noopener noreferrer"><svg class="icon"><use href="#i-paper"/></svg>Paper</a><a class="button" href="https://github.com/neu-3dvi/DIRECT" target="_blank" rel="noopener noreferrer">Code</a><a class="button" href="https://huggingface.co/cr8br0ze/DIRECT" target="_blank" rel="noopener noreferrer">Model</a><a class="button" href="#citation">BibTeX</a></div>
+</div>
+</div></section>
+<section id="showcase"><div class="reading"><span class="kicker">Unitree G1</span><h2>DIRECT showcase.</h2></div>
+<div class="showcaseGrid"></div><button type="button" class="button" aria-expanded="false">Show more</button></section>
+<section id="method">
+<div class="reading"><span class="kicker">Core idea</span>
+<h2>Direct <span>text-driven</span> control<br> in motion space.</h2>
+<p class="lead">We formulate direct text-driven humanoid control as <span class="prediction"><var>x</var><sub>0</sub>-prediction</span> <strong>motion diffusion</strong>. The model predicts clean motion from noisy motion and learns actions implicitly, without action demonstrations or a separate tracking policy.</p>
+</div>
+<div id="architecture"><div class="stage">
+<div class="routeTabs tabs" aria-label="Control approaches"><button>Kinematic <span>+ tracking</span></button><button>Action <span>diffusion</span></button><button>Motion diffusion <span>(DIRECT)</span></button></div>
+<div class="narrative" aria-live="polite">
+<article><h3>Generate a motion. Then track it.</h3><p><strong>Indirect control.</strong> At inference, a separate tracking policy must execute the generated motion. Some poses may be physically infeasible.</p></article>
+<article><h3>Generate actions directly.</h3><p><strong>Direct control.</strong> The model denoises actions, but training still requires action demonstrations from a separate tracking policy.</p></article>
+<article><h3>We shift from action&nbsp;diffusion<br> to motion&nbsp;diffusion.</h3><p><strong>Direct control without a tracker.</strong> DIRECT puts the action head and world model inside the motion denoiser, so it learns actions implicitly from the motion they produce.</p></article>
+</div>
+<div id="diagram" tabindex="0" role="group" aria-label="Interactive model diagram. Drag to change the view or use the left and right arrow keys."><canvas id="plan"></canvas><canvas id="actor"></canvas></div>
+<div class="under"><button id="turn" title="Reset diagram view"><svg class="icon"><use href="#i-orbit"/></svg>Drag to rotate</button><button id="pauseFlow" aria-label="Pause diagram"><svg class="icon"><use href="#i-pause"/></svg></button></div>
+<div class="advance" aria-hidden="true"><i></i><i></i><i></i></div>
+</div></div>
+</section>
+<section id="denoise">
+<div class="reading"><span class="kicker">Composite motion denoiser</span><h2>Three parts.<br>One denoiser.</h2><p class="lead">Given text and noisy motion, the three components work together as a composite motion denoiser to predict clean motion.</p></div>
+<div id="sequence">
+<div class="stickyScene wrap">
+<div class="sceneText" aria-live="polite">
+<article><span class="kicker">Input</span><h3>Start with noisy motion.</h3><p><strong>At each diffusion step,</strong> we condition the denoiser on a text prompt and start from noisy motion.</p></article>
+<article><span class="kicker">Denoising Transformer</span><h3>A denoised feature per frame.</h3><p>The denoising Transformer takes noisy motion and text as input and produces a denoised motion feature for each frame.</p></article>
+<article><span class="kicker">Action head</span><h3>Produce control actions.</h3><p>The action head combines each frame’s feature with recent observations to predict control actions.</p></article>
+<article><span class="kicker">Differentiable world model</span><h3>Close the loop.</h3><p>The world model predicts the next state from the current state and action. We update the observations and feed them back to the action head, which predicts the next action. This repeats for each frame.</p></article>
+<article><span class="kicker">Composite motion denoiser</span><h3>Clean motion prediction.</h3><p>Stacking the predicted states gives the clean motion prediction. Together, the three components perform one denoising step of a motion diffusion model, mapping noisy motion to clean motion.</p></article>
+</div>
+<div class="renderColumn">
+<div class="slot" id="methodSlot"></div><div id="annotation"></div>
+</div>
+<div class="rollout" role="group" aria-label="Explore the composite motion denoiser">
+<button class="boundary input" data-stop="0"><span>Text + noisy motion</span></button>
+<i class="bridge enter" aria-hidden="true"></i>
+<div class="composite">
+<div class="enclosure">Composite motion denoiser</div>
+<button class="model transform" data-stop="1"><canvas data-object="transformer" aria-hidden="true"></canvas>Denoising<br>Transformer</button>
+<button class="signal features" data-stop="1">Features<i class="bridge"></i></button>
+<button class="model policy" data-stop="2"><canvas data-object="head" aria-hidden="true"></canvas>Action<br>head</button>
+<button class="signal actionsOut" data-stop="2">Actions<i class="bridge"></i></button>
+<button class="model dynamics" data-stop="3"><canvas data-object="world" aria-hidden="true"></canvas>World<br>model</button>
+<button class="returnPath" data-stop="3" aria-label="Closed loop from the world model to the action head"><span>Observations</span><i></i></button>
+</div>
+<i class="bridge exit" aria-hidden="true"></i>
+<button class="boundary output" data-stop="4"><span>Motion prediction</span></button>
+</div>
+</div>
+</div>
+</section>
+<section id="spaces" class="lesson">
+  <div class="reading">
+    <span class="kicker">Supervision</span>
+    <h2>In motion spaces.</h2>
+    <p class="lead">The denoiser predicts clean motion, so we can supervise it in both <strong>raw motion space</strong> and <strong>learned motion representation space</strong>.</p>
+  </div>
+  <div id="objectives" class="scrollLesson">
+    <div class="lessonPin wrap">
+      <div class="lessonText" aria-live="polite">
+        <article><span class="kicker">Raw motion space</span><h3>Follow the reference frame by frame.</h3>
+        <p>We add noise to a reference motion and ask DIRECT to recover it from the noisy motion and its text prompt. At each frame, we reward DIRECT for matching the positions, orientations and velocities of the body parts, as well as the position and orientation of the root.</p></article>
+        <article><span class="kicker">Motion representation space</span><h3>Follow the reference perceptually.</h3>
+        <p>We pass the predicted and reference motions through the same frozen TMR motion encoder. The perceptual loss compares frame features at every layer using normalized L1 distance and whole-motion embeddings using cosine distance.</p></article>
+        <article><span class="kicker">Motion representation space</span><h3>Follow the textual prompt.</h3>
+        <p>The frozen TMR motion and text encoders map motions and prompts into a shared space. We compare each predicted motion with every prompt in the batch. A symmetric contrastive loss rewards matches in both directions. Each motion should retrieve its own prompt, and each prompt should retrieve its motion.</p></article>
+      </div>
+      <figure class="lossFigure" data-view="0" aria-label="Three losses on one clean motion prediction">
+        <strong>Clean motion prediction</strong>
+        <canvas id="superScene" role="img" aria-label="A G1 jogging motion with a blue motion trail"></canvas>
+        <div class="lossConnector" aria-hidden="true">
+          <svg viewBox="0 0 600 52" preserveAspectRatio="none">
+            <path d="M300 0V10Q300 20 290 20H110Q100 20 100 30V48m-5-6 5 6 5-6"/>
+            <path d="M300 0V48m-5-6 5 6 5-6"/>
+            <path d="M300 0V10Q300 20 310 20H490Q500 20 500 30V48m-5-6 5 6 5-6"/>
+          </svg>
+        </div>
+        <div class="lossChoices" role="group" aria-label="Explore each training loss">
+          <button aria-pressed="true"><svg id="rawPair" viewBox="0 0 144 82" aria-hidden="true">
+            <path fill="none" stroke="#7c8798" stroke-dasharray="5 4" stroke-width="2.2"/>
+            <path fill="none" stroke="currentColor" stroke-width="3"/>
+            <g><path stroke="#75b8ff" stroke-width="2"/><circle r="4.3" fill="#778393"/><circle r="5" fill="currentColor"/></g>
+          </svg><b>Raw motion</b><small>Tracking reward</small></button>
+          <button aria-pressed="false"><svg id="featurePairs" viewBox="0 0 144 82" aria-hidden="true"></svg><b>Perceptual</b><small>Motion ↔ motion</small></button>
+          <button aria-pressed="false"><svg id="textPairs" viewBox="0 0 144 82" aria-hidden="true"></svg><b>Text alignment</b><small>Motion ↔ text</small></button>
+        </div>
+      </figure>
+    </div>
+  </div>
+
+</section>
+<section id="alternating" class="lesson">
+  <div class="reading">
+    <span class="kicker">Training loop</span>
+    <h2>Alternating updates.</h2>
+    <p class="lead">As the denoiser learns, its actions change. We keep the world model in sync with the simulator so the denoiser learns from the physical effects of the actions it actually takes.</p>
+  </div>
+  <div id="updateStory" class="scrollLesson">
+  <figure class="wrap lessonPin" id="alternator" data-phase="0">
+    <div class="inferenceControls"><div class="tabs updateTabs" role="group" aria-label="Choose a training update"><button>World model</button><button>Motion denoiser</button></div><button class="animPlay" id="playUpdates" aria-label="Pause training animation"><svg class="icon"><use href="#i-pause"/></svg></button></div>
+    <div class="updateCopy">
+      <article><h3>Learn the simulator dynamics.</h3><p>We roll out motions in the simulator and store the transitions in a replay buffer. Given the recorded actions, the world model learns to predict the states the simulator reached.</p></article>
+      <article><h3>Learn which actions produce the motion.</h3><p>We freeze the world model and roll out a clean motion prediction. Gradients from the three motion losses pass through the world model to update the action head and Transformer.</p></article>
+    </div>
+    <div class="updateGraph">
+      <div class="denoiserOutline"><span>Composite motion denoiser</span></div>
+      <div class="modelLane"></div>
+      <div class="backEdge"><span></span></div>
+    </div>
+    <div class="keys"><span>Trainable</span><span>Frozen</span><span>Gradient</span></div>
+    <div class="updateProgress" aria-hidden="true"><i></i><i></i></div>
+  </figure>
+  </div>
+</section>
+<section id="rdm" class="lesson">
+  <div class="reading">
+    <span class="kicker">Motion RDM</span>
+    <h2>From pure noise to<br>physical motion in one step.</h2>
+    <p class="lead">We adapt <strong>representation distribution matching (RDM)</strong> to motion generation.</p>
+  </div>
+  <div class="lessonPin wrap" id="matching">
+    <div class="lessonText">
+      <span class="kicker">One-step post-training</span>
+      <h3>Matching distributions in motion representation space.</h3>
+      <p>Given a batch of prompts and Gaussian noise, DIRECT generates one motion per prompt in a single pass. For 1,000 updates, we minimize the squared maximum mean discrepancy (MMD) between generated and precomputed training motion embeddings while keeping each motion aligned with its prompt.</p>
+    </div>
+    <figure class="distribution">
+      <div class="batchRoute"><span><canvas data-object="noise"></canvas>Text + noise</span><i></i><span><canvas data-object="composite"></canvas>Composite motion<br>denoiser<b>One pass</b></span><i></i><span><canvas data-object="encoders"></canvas>Frozen TMR<br>encoders</span></div>
+      <svg class="rdmBranches" viewBox="0 0 600 86" preserveAspectRatio="none" fill="none" aria-hidden="true">
+        <path d="M513 3V26Q513 36 503 36H190Q180 36 180 46V80m-5-6 5 6 5-6"/>
+        <path d="M480 36V80m-5-6 5 6 5-6"/>
+      </svg>
+      <div class="rdmOutputs">
+        <strong>MMD loss</strong><strong>Text alignment loss</strong>
+        <canvas id="clouds" aria-label="Generated and training motion embedding distributions, illustrated"></canvas>
+        <svg id="rdmPairs" viewBox="0 0 84 84" role="img" aria-label="Motion and text similarity matrix with matching pairs on the diagonal"></svg>
+        <span class="distKey"><span>Generated</span><span>Training</span></span><span>Motion ↔ text</span>
+      </div>
+      <button class="animPlay" id="playClouds" aria-label="Pause distribution animation"><svg class="icon"><use href="#i-pause"/></svg></button>
+    </figure>
+  </div>
+</section>
+<section id="inference" class="lesson">
+  <div class="reading"><span class="kicker">Inference</span>
+    <h2>How does DIRECT<br>generate motion?</h2>
+    <p class="lead">We run a <strong>diffusion loop with the composite motion denoiser</strong>. Only the final denoising step runs in the physical environment. With one-step generation, <strong>the first step is the final step.</strong></p>
+  </div>
+  <div id="sampling" class="scrollLesson">
+    <div class="lessonPin wrap">
+      <div class="lessonText" aria-live="polite">
+        <article><span class="kicker">Multi-step diffusion inference</span><h3>Refine the motion through diffusion.</h3>
+        <p>At each intermediate step, the composite denoiser predicts clean motion by rolling out actions through the world model. We use this prediction in an Euler update to obtain the noisy motion for the next step.</p>
+        <p>On the final step, the simulator or robot replaces the world model. The action head now uses observations from the physical environment.</p></article>
+        <article><span class="kicker">One-step inference after Motion RDM</span><h3>Go straight to execution.</h3>
+        <p>Given text and pure noise, the Transformer runs once per motion window. We can drop both the world model and classifier-free guidance.</p></article>
+      </div>
+      <figure class="execution" data-mode="multi">
+        <div class="inferenceControls"><div class="tabs inferenceTabs" role="group" aria-label="Compare inference modes"><button class="active" aria-pressed="true">10 steps</button><button aria-pressed="false">1 step · Motion RDM</button></div>
+        <button id="playSteps" aria-label="Pause inference animation"><svg class="icon"><use href="#i-pause"/></svg></button></div>
+        <div class="samplingTrack" role="group" aria-label="Select a denoising step"></div>
+        <div class="stepNote"></div>
+        <div class="machine">
+          <div class="sampleInput">Text + noise</div>
+          <div class="pipelineRow">
+            <span><canvas data-object="transformer"></canvas>Denoising<br>Transformer</span><i></i>
+            <span><canvas data-object="head"></canvas>Action<br>head</span><i></i>
+            <span class="environment"><span class="swapModel"><canvas data-object="world"></canvas><canvas data-object="robot"></canvas></span><b>World<br>model</b></span>
+          </div>
+          <div class="obsLoop"><span>Observations</span></div>
+          <div class="noiseLoop"><span>Euler update</span></div>
+          <i class="flowDot" aria-hidden="true"></i>
+        </div>
+        <figcaption></figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section id="results">
+  <div class="outcome wrap" id="g1">
+    <div class="heading"><span class="kicker">Results on BONES-SEED</span><h2>How well does DIRECT perform?</h2></div>
+    <div class="chartBlock">
+      <div class="chartTop"><strong>Unitree G1</strong><div class="tabs metricTabs" role="group" aria-label="G1 TMR evaluator"><button>Full data</button><button>Test only</button><button>Train only</button></div></div>
+      <div class="scoreGrid" id="g1Scores" aria-live="polite"></div>
+      <p class="caption">R@3 measures text-to-motion retrieval among 32 candidates. FID measures how closely generated motions match the reference distribution.</p>
+    </div>
+    <div id="demos" class="showcase"><h3>Qualitative comparison on Unitree G1</h3><div data-gallery="g1"></div></div>
+  </div>
+  <div class="studyBand"><div class="outcome wrap" id="supervision-results">
+    <div class="heading"><span class="kicker">Ablations</span><h2>What changes with supervision <br>in motion representation space?</h2></div>
+    <div class="curveBlock">
+      <h3>Training efficiency</h3>
+      <div class="curveKey"><span>Raw motion supervision only</span><span>DIRECT (raw motion space + motion representation space)</span></div>
+      <div id="curves"></div>
+      <div class="checkpoint" role="group" aria-label="Training iterations"><span>Training iterations</span><div class="tabs checkpointTabs"><button>10k</button><button>20k</button><button>30k</button><button>40k</button><button>50k</button></div><button id="replayCurve" class="replay">Replay</button></div>
+    </div>
+    <div class="showcase" id="ablations">
+      <h3>Effects of supervision and post&#8209;training in motion representation space</h3>
+      <div class="tabs studyTabs" role="group" aria-label="Choose comparison"><button>Raw motion vs. DIRECT</button><button>Raw motion vs. Raw motion + RDM</button><button>DIRECT vs. DIRECT + RDM</button></div>
+      <div id="studyDelta" aria-live="polite"></div>
+      <p class="caption">Full-data TMR · R@3 among 32 candidates</p>
+      <div data-gallery="rep"></div><div data-gallery="raw" hidden></div><div data-gallery="rdm" hidden></div>
+    </div>
+  </div></div>
+  <div class="outcome wrap" id="soma">
+    <div class="heading"><span class="kicker">Physics-based characters</span><h2>From G1 to SOMA.</h2></div>
+    <div class="chartBlock">
+      <div class="chartTop"><strong>SOMA</strong><span>Rigplay TMR</span></div>
+      <div class="scoreGrid" id="somaScores"></div>
+      <p class="caption">We use KIMODO’s Rigplay evaluator for SOMA. FID is computed on unit-normalized motion features.</p>
+    </div>
+    <div class="showcase"><h3>Qualitative comparison on SOMA</h3><div data-gallery="soma"></div></div>
+  </div>
+  <div class="studyBand"><div class="outcome wrap" id="tracking">
+    <div class="heading"><span class="kicker">Zero-shot tracking</span><h2>What happens at zero noise?</h2>
+    </div>
+<figure class="zeroDemo">
+      <div class="noiseControl">
+        <button class="circle" id="playZero" aria-label="Pause tracking illustration"><svg class="icon"><use href="#i-pause"/></svg></button>
+        <label for="noiseLevel">Noise level <output id="noiseReadout">1.00</output></label>
+        <input type="range" id="noiseLevel" min="0" max="100" value="100" aria-label="Noise level, from pure noise to clean reference">
+        <button id="replayZero" class="replay">Replay</button>
+      </div>
+      <div class="zeroFlow">
+        <canvas id="zeroMesh" aria-label="Illustration using a single 3D G1 jogging sequence for both input and output."></canvas>
+        <canvas id="zeroModel" aria-hidden="true"></canvas>
+        <i aria-hidden="true"></i><i aria-hidden="true"></i>
+      </div>
+      <div class="zeroLabels"><span id="noiseName">Pure noise</span><span>Composite motion denoiser</span><span id="targetName">Generated motion</span></div>
+      <figcaption>At zero noise, DIRECT tracks a clean reference without additional training.</figcaption>
+    </figure>
+
+    <div class="trackingStats">
+      <table><thead><tr><th>Unitree G1</th><th>Success ↑</th><th>Local MPJPE ↓</th><th>Global MPJPE ↓</th></tr></thead>
+      <tbody><tr><td>SONIC</td><td>99.95%</td><td>28.7 mm</td><td>117 mm</td></tr><tr><td>DIRECT</td><td>99.3%</td><td>21.0 mm</td><td>263 mm</td></tr></tbody></table>
+      <p class="caption">DIRECT omits global root coordinates and reference-tracking errors from its observations. As a result, the robot’s position can drift over time, increasing global error even when the local pose closely matches the reference.</p>
+    </div>
+    <div id="tracking-examples" data-gallery="tracking"></div>
+  </div></div>
+</section>
+<section id="deployment"><div class="outcome wrap">
+  <div class="heading"><span class="kicker">Real humanoid deployment</span><h2>DIRECT on a real humanoid.</h2>
+  </div>
+  <div data-gallery="real"></div>
+</div></section>
+
+<section id="citation"><div class="wrap"><div class="citeHead"><h3>Citation</h3><button class="button" id="copy">Copy BibTeX</button></div>
+<pre id="bib">@article{meng2026direct,
+  title={Direct Text-Driven Humanoid Control as Motion Diffusion},
+  author={Meng, Zichong and Han, Zeyu and Jiang, Huaizu},
+  journal={arXiv preprint arXiv:2612.22772},
+  year={2026}
+}</pre>
+<footer><a class="brand" href="#top">DIRECT</a></footer>
+</div></section>
+</main>
+<aside id="readingIndex" aria-label="Page contents">
+<div>Contents <span>01</span></div>
+<a href="#top">Overview</a>
+<a href="#showcase">Showcase</a>
+<a href="#method">Core idea</a>
+<a href="#denoise">Composite denoiser</a>
+<a href="#spaces">Supervision</a>
+<a href="#alternating">Training loop</a>
+<a href="#rdm">Motion RDM</a>
+<a href="#inference">Inference</a>
+<a href="#results">G1 results</a>
+<a href="#supervision-results">Ablations</a>
+<a href="#soma">SOMA</a>
+<a href="#tracking">Zero-shot tracking</a>
+<a href="#deployment">Real humanoid</a>
+<a href="#citation">Citation</a>
+</aside></body></html>
