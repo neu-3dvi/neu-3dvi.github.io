@@ -49,7 +49,15 @@ document.addEventListener('DOMContentLoaded',()=>{
  }
  box.append(b)
 })
-</script></head>
+</script><style>
+.credits .actions {flex-wrap:wrap;max-width:100%}
+.credits .actions .button {white-space:nowrap;flex-direction:row;gap:5px;min-width:0}
+@media (max-width:550px) {
+  .credits .actions {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:min(100%,348px);gap:8px}
+  .credits .actions .button {padding:0 5px;height:38px}
+}
+</style>
+</head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none"><defs>
 <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6.7 4.65a1.1 1.1 0 011.7-.92l12 7.35a1.08 1.08 0 010 1.84l-12 7.35a1.1 1.1 0 01-1.7-.92z"/></symbol>
@@ -93,7 +101,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 <div class="credits">
 <div><div class="byline"><span><a href="https://cr8br0ze.github.io/" target="_blank" rel="noopener noreferrer">Zichong Meng</a></span><span><a href="https://show-han.github.io/" target="_blank" rel="noopener noreferrer">Zeyu Han</a></span><span><a href="https://jianghz.me/" target="_blank" rel="noopener noreferrer">Huaizu Jiang</a></span></div>
 <div class="affil">Northeastern University</div></div>
-<div class="actions"><a class="button" href="https://arxiv.org/abs/2612.22772" target="_blank" rel="noopener noreferrer"><svg class="icon"><use href="#i-paper"/></svg>Paper</a><a class="button" href="https://github.com/neu-3dvi/DIRECT" target="_blank" rel="noopener noreferrer">Code</a><a class="button" href="https://huggingface.co/cr8br0ze/DIRECT" target="_blank" rel="noopener noreferrer">Model</a><a class="button" href="#citation">BibTeX</a></div>
+<div class="actions"><a class="button" href="https://arxiv.org/abs/2612.22772" target="_blank" rel="noopener noreferrer"><svg class="icon"><use href="#i-paper"/></svg>Paper</a><a class="button" href="https://github.com/neu-3dvi/DIRECT" target="_blank" rel="noopener noreferrer">Code</a><a class="button" href="https://huggingface.co/cr8br0ze/DIRECT" target="_blank" rel="noopener noreferrer">Model</a><a class="button" href="#citation">BibTeX</a><a class="button" href="https://x.com/Cr8Br0ze_MZC/status/2132817242303942700" target="_blank" rel="noopener noreferrer" aria-label="X thread"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.9 2H22l-7.1 8.2L23.3 22h-6.6l-5.2-6.8L5.6 22H2.4l7.6-8.7L1.9 2h6.7l4.7 6.2L18.9 2Zm-1.1 18h1.8L7.6 3.9H5.7Z"/></svg> Thread</a><a class="button" lang="zh-CN" href="https://www.xiaohongshu.com/explore/6b212317000000002501f05f" target="_blank" rel="noopener noreferrer">小红书</a></div>
 </div>
 </div></section>
 <section id="showcase"><div class="reading"><span class="kicker">Unitree G1</span><h2>DIRECT showcase.</h2></div>
