@@ -100,7 +100,8 @@
     intro.addEventListener("touchstart", (e) => { y0 = e.touches[0].clientY; }, { passive: true });
     intro.addEventListener("touchmove", (e) => { if (y0 != null && y0 - e.touches[0].clientY > 40) enter(); }, { passive: true });
     document.addEventListener("keydown", (e) => {
-      if (root.classList.contains("intro-open") && ["ArrowDown", "PageDown", " ", "Enter"].includes(e.key)) {
+      if (root.classList.contains("intro-open") && ["ArrowDown", "PageDown", " ", "Enter"].includes(e.key)
+          && !e.target.closest?.(".intro-demo")) {
         e.preventDefault();
         enter();
       }
